@@ -1,0 +1,167 @@
+<Window x:Class="CetakFotoStudio.TemplateManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ekstensi Template (Polaroid &amp; Bingkai)"
+        Width="900" Height="620"
+        MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PanelBgBrush}">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="290" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Template list -->
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button Style="{StaticResource PrimaryButton}" Content="+  Impor Ekstensi (.template.json)" Margin="0,0,0,6" Click="BtnImport_Click" />
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource StudioButton}" Content="Buat Baru" Click="BtnNew_Click" />
+                    <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="Ekspor" Click="BtnExport_Click" />
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource StudioButton}" Content="Buka Folder Ekstensi" FontSize="11" Click="BtnOpenFolder_Click" />
+                    <Button Grid.Column="2" x:Name="BtnDelete" Style="{StaticResource DangerButton}" Content="Hapus" Click="BtnDelete_Click" />
+                </Grid>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Top" Text="DAFTAR TEMPLATE TERPASANG" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+            <ListBox x:Name="LstTemplates" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                     Background="White" SelectionChanged="LstTemplates_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="4,4">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}">
+                                <Run Text="{Binding Category}" />
+                                <Run Text=" · " />
+                                <Run Text="{Binding DefaultWidthCm, StringFormat=0.#}" />
+                                <Run Text="×" />
+                                <Run Text="{Binding DefaultHeightCm, StringFormat=0.#}" />
+                                <Run Text=" cm" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Live preview -->
+        <Border Grid.Column="1" Background="{StaticResource DeskBgBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
+                BorderThickness="1" CornerRadius="10" Margin="0,0,12,0" Padding="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Image x:Name="ImgPreview" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                <TextBlock x:Name="TxtPreviewInfo" Grid.Row="1" HorizontalAlignment="Center" Margin="0,10,0,0"
+                           FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Template editor -->
+        <DockPanel Grid.Column="2">
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button x:Name="BtnSaveEdit" Style="{StaticResource StudioButton}" Content="Simpan sebagai Ekstensi Kustom" Margin="0,0,0,6" Click="BtnSave_Click" />
+                <Button x:Name="BtnUseTemplate" Style="{StaticResource PrimaryButton}" Content="Gunakan Template Ini" Click="BtnUse_Click" />
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource CardBorder}" Margin="0">
+                    <StackPanel>
+                        <TextBlock Text="DETAIL / EDIT EKSTENSI" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Nama Template" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                        <TextBox x:Name="TxtName" Style="{StaticResource StudioTextBox}" Margin="0,0,0,8" TextChanged="Editor_Changed" />
+
+                        <TextBlock Text="Kategori" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                        <ComboBox x:Name="CmbCategory" Style="{StaticResource StudioComboBox}" IsEditable="True" Margin="0,0,0,8">
+                            <ComboBoxItem Content="Polaroid" />
+                            <ComboBoxItem Content="Bingkai" />
+                            <ComboBoxItem Content="Kartu" />
+                            <ComboBoxItem Content="Kustom" />
+                        </ComboBox>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Lebar (cm)" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                <TextBox x:Name="TxtWidth" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Tinggi (cm)" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                <TextBox x:Name="TxtHeight" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Warna Bingkai (Hex)" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtFrameColor" Grid.Column="0" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="Pilih" Padding="8,4" Click="BtnPickFrameColor_Click" />
+                        </Grid>
+
+                        <TextBlock Text="Area Foto di Dalam Bingkai (0.0 – 1.0)" Style="{StaticResource SectionTitle}" Margin="0,4,0,4" />
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Kiri (%)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBox x:Name="TxtPLeft" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Atas (%)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBox x:Name="TxtPTop" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Lebar Foto (%)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBox x:Name="TxtPWidth" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Tinggi Foto (%)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBox x:Name="TxtPHeight" Style="{StaticResource StudioTextBox}" TextChanged="Editor_Changed" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox x:Name="ChkShowCaption" Content="Tampilkan area teks (caption)" Margin="0,0,0,5" Checked="Editor_Changed" Unchecked="Editor_Changed" />
+                        <TextBox x:Name="TxtCaption" Style="{StaticResource StudioTextBox}" Margin="0,0,0,8" TextChanged="Editor_Changed" />
+
+                        <CheckBox x:Name="ChkDoubleBorder" Content="Garis ganda vintage" Margin="0,0,0,5" Checked="Editor_Changed" Unchecked="Editor_Changed" />
+                        <CheckBox x:Name="ChkShadow" Content="Bayangan halus di bawah frame" Margin="0,0,0,4" Checked="Editor_Changed" Unchecked="Editor_Changed" />
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,716 @@
+<Window x:Class="CetakFotoStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CetakFotoStudio.Controls"
+        Title="CetakFoto Studio — Cetak Foto Presisi Windows"
+        Width="1360" Height="820"
+        MinWidth="1060" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize"
+        Background="{StaticResource PanelBgBrush}"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        StateChanged="Window_StateChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="RootFrame" Background="{StaticResource PanelBgBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- CUSTOM TITLE BAR (FULL SIZE + MINIMIZE / MAXIMIZE / CLOSE) -->
+        <Border Grid.Row="0" Height="34" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderSoftBrush}"
+                BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="BtnThemeToggle" Style="{DynamicResource CaptionButton}" Width="76" Content="🌙 Dark"
+                            FontSize="11" ToolTip="Ganti Mode Dark / Light" Click="BtnThemeToggle_Click" />
+                    <Button x:Name="BtnWinMinimize" Style="{DynamicResource CaptionButton}" Content="─"
+                            ToolTip="Minimize" Click="BtnWinMinimize_Click" />
+                    <Button x:Name="BtnWinMaximize" Style="{DynamicResource CaptionButton}" Content="❐"
+                            ToolTip="Restore / Full Size" Click="BtnWinMaximize_Click" />
+                    <Button x:Name="BtnWinClose" Style="{DynamicResource CaptionCloseButton}" Content="✕"
+                            ToolTip="Tutup Aplikasi (Close)" Click="BtnWinClose_Click" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Border Background="{StaticResource AccentBrush}" CornerRadius="5" Width="20" Height="20" Margin="0,0,8,0">
+                        <TextBlock Text="CF" Foreground="White" FontWeight="Bold" FontSize="9.5"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="CetakFoto Studio — Cetak Foto Presisi Windows"
+                               FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- TOP TOOLBAR -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
+                BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource StudioButton}" Margin="0,0,6,0" Click="BtnAddPhotos_Click" ToolTip="Impor satu atau beberapa foto">
+                        <TextBlock Text="＋  Tambah Foto" />
+                    </Button>
+                    <Button x:Name="BtnTopChangeBg" Style="{StaticResource StudioButton}" Margin="0,0,6,0" Click="BtnChangeBgSelected_Click" ToolTip="Ganti atau hapus latar foto terpilih">
+                        <TextBlock Text="🎨  Ganti Latar" />
+                    </Button>
+                    <Button Style="{StaticResource StudioButton}" Margin="0,0,6,0" Click="BtnAutoLayoutQuick_Click" ToolTip="Susun foto otomatis mengikuti margin canvas">
+                        <TextBlock Text="▦  Susun Otomatis" />
+                    </Button>
+                    <Button Style="{StaticResource StudioButton}" Margin="0,0,6,0" Click="BtnManageTemplates_Click" ToolTip="Kelola ekstensi template Polaroid &amp; bingkai">
+                        <TextBlock Text="🖼  Ekstensi Template" />
+                    </Button>
+                    <Button x:Name="BtnAddFrame" Style="{StaticResource StudioButton}" Margin="0,0,10,0" Click="BtnAddFrame_Click" ToolTip="Tambah Container / Frame (Clipping Mask / PowerClip) kosong ke canvas">
+                        <TextBlock Text="▭  + Frame ▾" />
+                    </Button>
+
+                    <Border Width="1" Height="22" Background="{StaticResource BorderSoftBrush}" Margin="0,0,10,0" />
+
+                    <Button x:Name="BtnUndo" Style="{StaticResource StudioButton}" Margin="0,0,5,0" IsEnabled="False"
+                            Click="BtnUndo_Click" ToolTip="Undo (Ctrl+Z)">
+                        <TextBlock Text="↶  Undo" />
+                    </Button>
+                    <Button x:Name="BtnRedo" Style="{StaticResource StudioButton}" Margin="0,0,6,0" IsEnabled="False"
+                            Click="BtnRedo_Click" ToolTip="Redo (Ctrl+Y)">
+                        <TextBlock Text="↷  Redo" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource StudioButton}" Margin="0,0,6,0" Click="BtnExportImage_Click" ToolTip="Simpan canvas sebagai gambar resolusi tinggi 300 DPI">
+                        <TextBlock Text="💾  Ekspor 300 DPI" />
+                    </Button>
+                    <CheckBox x:Name="ChkPrintAllPages" Content="Semua halaman" VerticalAlignment="Center" Margin="6,0,10,0" FontSize="11.5" />
+                    <Button Style="{StaticResource PrimaryButton}" Padding="16,7" Click="BtnPrint_Click" ToolTip="Cetak langsung ke printer (Ctrl+P)">
+                        <TextBlock Text="🖨  Cetak Sekarang" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- MAIN 3-COLUMN WORKSPACE -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="265" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANEL: PHOTO LIBRARY & PAGES -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
+                    BorderThickness="0,0,1,0">
+                <DockPanel Margin="10">
+                    <!-- Pages Manager (Bottom) -->
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,8,0,0">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,5">
+                                <TextBlock Text="HALAMAN CANVAS" Style="{StaticResource SectionTitle}" Margin="0" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="11" Content="＋" ToolTip="Tambah halaman baru" Click="BtnAddPage_Click" Margin="0,0,3,0" />
+                                    <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="11" Content="⧉" ToolTip="Duplikat halaman aktif" Click="BtnDuplicatePage_Click" Margin="0,0,3,0" />
+                                    <Button Style="{StaticResource DangerButton}" Padding="6,2" FontSize="11" Content="✕" ToolTip="Hapus halaman aktif" Click="BtnDeletePage_Click" />
+                                </StackPanel>
+                            </DockPanel>
+                            <ListBox x:Name="LstPages" MaxHeight="120" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                                     SelectionChanged="LstPages_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="2,2">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11.5" />
+                                            <TextBlock FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right" Margin="8,0,0,0">
+                                                <Run Text="{Binding CanvasPresetId}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding Items.Count, Mode=OneWay}" />
+                                                <Run Text=" foto" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Photo Library Header -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <DockPanel>
+                            <TextBlock Text="GALERI FOTO" Style="{StaticResource SectionTitle}" Margin="0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="11" Content="⟲"
+                                        ToolTip="Putar semua foto di galeri 90° ke kiri" Click="BtnRotateAllLeft_Click" Margin="0,0,3,0" />
+                                <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="11" Content="↻ Semua"
+                                        ToolTip="Putar semua foto di galeri 90° ke kanan" Click="BtnRotateAllRight_Click" Margin="0,0,4,0" />
+                                <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="11" Content="Bersihkan"
+                                        Click="BtnClearLibrary_Click" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="Seret file foto ke sini atau klik + Tambah Foto" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <!-- Photo Library List -->
+                    <ListBox x:Name="LstPhotos" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                             Background="#F8FAFC" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                                        CornerRadius="6" Padding="6" Margin="0,2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="48" Height="56" CornerRadius="4" Background="#E2E8F0" ClipToBounds="True">
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding Entry.FileName}" FontSize="11.5" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,4" />
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource StudioButton}" Padding="5,2" FontSize="10.5" Content="+ Canvas"
+                                                        Tag="{Binding Entry}" Click="BtnAddEntryToCanvas_Click" Margin="0,0,3,2" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="5,2" FontSize="10.5" Content="→ Frame"
+                                                        ToolTip="Masukkan foto ini ke dalam Frame / Container yang sedang dipilih"
+                                                        Tag="{Binding Entry}" Click="BtnPutEntryInFrame_Click" Margin="0,0,3,2" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="5,2" FontSize="10.5" Content="Latar"
+                                                        Tag="{Binding Entry}" Click="BtnBgEntry_Click" Margin="0,0,3,2" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="5,2" FontSize="10.5" Content="✂ Atur"
+                                                        ToolTip="Atur posisi &amp; Zoom In / Zoom Out foto seperti PowerClip"
+                                                        Tag="{Binding Entry}" Click="BtnCropEntry_Click" Margin="0,0,3,2" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="5,2" FontSize="10.5" Content="↻"
+                                                        ToolTip="Putar foto ini 90° ke kanan"
+                                                        Tag="{Binding Entry}" Click="BtnRotateEntry_Click" Margin="0,0,3,2" />
+                                                <Button Style="{StaticResource DangerButton}" Padding="5,2" FontSize="10.5" Content="✕"
+                                                        Tag="{Binding Entry}" Click="BtnRemoveEntry_Click" Margin="0,0,0,2" />
+                                            </WrapPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                <TextBlock Text="Salinan:" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <Button Content="−" Width="18" Height="18" Padding="0" FontSize="10"
+                                                        Tag="{Binding Entry}" Click="BtnCopyMinus_Click" />
+                                                <TextBlock Text="{Binding CopiesText}" FontSize="10.5" FontWeight="SemiBold"
+                                                           Width="22" TextAlignment="Center" VerticalAlignment="Center" />
+                                                <Button Content="+" Width="18" Height="18" Padding="0" FontSize="10"
+                                                        Tag="{Binding Entry}" Click="BtnCopyPlus_Click" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- CENTER: INTERACTIVE CANVAS -->
+            <Grid Grid.Column="1" Background="{StaticResource DeskBgBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Canvas Toolbar -->
+                <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+                    <DockPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource StudioButton}" Padding="7,3" Content="−" Click="BtnZoomOut_Click" ToolTip="Perkecil" />
+                            <TextBlock x:Name="TxtZoom" Text="75%" Width="42" TextAlignment="Center" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" />
+                            <Button Style="{StaticResource StudioButton}" Padding="7,3" Content="+" Click="BtnZoomIn_Click" ToolTip="Perbesar" />
+                            <Button Style="{StaticResource StudioButton}" Padding="8,3" Content="Pas Layar" Margin="4,0,8,0" FontSize="11" Click="BtnZoomFit_Click" />
+                            <Button x:Name="BtnCenterMenu" Style="{StaticResource StudioButton}" Padding="8,3" Content="⊞ Center ▾" Margin="0,0,12,0" FontSize="11"
+                                    Click="BtnCenterMenu_Click" ToolTip="Posisikan foto terpilih tepat di tengah canvas" />
+
+                            <CheckBox x:Name="ChkShowMargin" Content="Garis Margin" IsChecked="True" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="11.5"
+                                      Checked="CanvasOption_Changed" Unchecked="CanvasOption_Changed" />
+                            <CheckBox x:Name="ChkShowGrid" Content="Grid 1 cm" IsChecked="False" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="11.5"
+                                      Checked="CanvasOption_Changed" Unchecked="CanvasOption_Changed" />
+                            <CheckBox x:Name="ChkSnap" Content="Snap" IsChecked="True" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="11.5"
+                                      Checked="CanvasOption_Changed" Unchecked="CanvasOption_Changed" />
+                            <CheckBox x:Name="ChkCropMarks" Content="Garis Potong" IsChecked="False" VerticalAlignment="Center" FontSize="11.5"
+                                      Checked="ChkCropMarks_Changed" Unchecked="ChkCropMarks_Changed" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="TxtCanvasSummary" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="A4 · 21 × 29.7 cm" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Scrollable Canvas Area -->
+                <ScrollViewer x:Name="CanvasScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="CanvasScroll_PreviewMouseWheel">
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32">
+                        <controls:StudioCanvasControl x:Name="StudioCanvas" />
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- RIGHT PANEL: INSPECTOR TABS -->
+            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderSoftBrush}"
+                    BorderThickness="1,0,0,0">
+                <TabControl x:Name="RightTabs" BorderThickness="0" Background="Transparent" Padding="6">
+                    <!-- TAB 1: SUSUN OTOMATIS & UKURAN -->
+                    <TabItem Header="Susun &amp; Ukuran" FontSize="11.5">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="UKURAN FOTO (PAS FOTO &amp; R-SIZE)" Style="{StaticResource SectionTitle}" Margin="0,0,0,5" />
+                                        <ComboBox x:Name="CmbPhotoSize" Style="{StaticResource StudioComboBox}" Margin="0,0,0,4"
+                                                  SelectionChanged="CmbPhotoSize_SelectionChanged" />
+                                        <TextBlock x:Name="TxtSizeSource" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="58" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Lebar" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtCustomW" Style="{StaticResource StudioTextBox}" Text="3" TextChanged="AutoFitPreview_Changed" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Tinggi" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtCustomH" Style="{StaticResource StudioTextBox}" Text="4" TextChanged="AutoFitPreview_Changed" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4">
+                                                <TextBlock Text="Satuan" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <ComboBox x:Name="CmbSizeUnit" Style="{StaticResource StudioComboBox}" Padding="4,4"
+                                                          SelectionChanged="CmbSizeUnit_SelectionChanged">
+                                                    <ComboBoxItem Content="cm" IsSelected="True" />
+                                                    <ComboBoxItem Content="mm" />
+                                                    <ComboBoxItem Content="in" />
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtCustomPresetName" Grid.Column="0" Style="{StaticResource StudioTextBox}" ToolTip="Nama preset ukuran custom" />
+                                            <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="+ Simpan" Padding="8,4" FontSize="11" Click="BtnSaveCustomSize_Click" />
+                                        </Grid>
+
+                                        <Button Style="{StaticResource StudioButton}" Content="Tambah 1 Foto Terpilih ke Canvas" Margin="0,2,0,0"
+                                                Click="BtnPlaceSingleSize_Click" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Auto Layout Settings -->
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="SUSUN FOTO OTOMATIS" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+
+                                        <RadioButton x:Name="RbLayoutCopies" Content="Sesuai jumlah salinan tiap foto" IsChecked="True" Margin="0,0,0,4" FontSize="11.5" />
+                                        <RadioButton x:Name="RbLayoutFill" Content="Isi penuh 1 halaman otomatis" Margin="0,0,0,8" FontSize="11.5" />
+
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="70" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Jarak antar foto (cm)" Style="{StaticResource FieldLabel}" />
+                                            <TextBox x:Name="TxtGapCm" Grid.Column="1" Style="{StaticResource StudioTextBox}" Text="0.2" TextChanged="AutoFitPreview_Changed" />
+                                        </Grid>
+
+                                        <CheckBox x:Name="ChkAutoRotate" Content="Putar otomatis agar muat lebih banyak" IsChecked="True" Margin="0,0,0,4" FontSize="11.5"
+                                                  Checked="AutoFitPreview_Changed" Unchecked="AutoFitPreview_Changed" />
+                                        <CheckBox x:Name="ChkCenterGrid" Content="Posisikan grid di tengah margin" IsChecked="True" Margin="0,0,0,4" FontSize="11.5" />
+                                        <CheckBox x:Name="ChkAutoApplyTemplate" Content="Pakai template Polaroid saat susun otomatis" IsChecked="False" Margin="0,0,0,6" FontSize="11.5"
+                                                  Checked="AutoFitPreview_Changed" Unchecked="AutoFitPreview_Changed" />
+
+                                        <ComboBox x:Name="CmbAutoTemplate" Style="{StaticResource StudioComboBox}" Margin="0,0,0,8"
+                                                  SelectionChanged="AutoFitPreview_Changed" />
+
+                                        <!-- Outline default for auto layout -->
+                                        <TextBlock Text="Outline saat susun otomatis" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,3" />
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="68" />
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="CmbAutoOutline" Grid.Column="0" Style="{StaticResource StudioComboBox}">
+                                                <ComboBoxItem Content="Tanpa Outline" />
+                                                <ComboBoxItem Content="Solid (Garis)" IsSelected="True" />
+                                                <ComboBoxItem Content="Dashed (Putus)" />
+                                                <ComboBoxItem Content="Dotted (Titik)" />
+                                            </ComboBox>
+                                            <TextBox x:Name="TxtAutoOutlineMm" Grid.Column="2" Style="{StaticResource StudioTextBox}" Text="0.25" ToolTip="Tebal outline (mm)" />
+                                        </Grid>
+
+                                        <Border Background="{StaticResource AccentSoftBrush}" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,8">
+                                            <TextBlock x:Name="TxtFitEstimate" Text="Estimasi: ..." FontSize="11" Foreground="#1E40AF" TextWrapping="Wrap" />
+                                        </Border>
+
+                                        <Button Style="{StaticResource PrimaryButton}" Content="▦  Susun Otomatis Sekarang" Margin="0,0,0,6" Click="BtnRunAutoLayout_Click" />
+                                        <Button Style="{StaticResource StudioButton}" Content="＋  Tambah Lanjutan (Setelah Foto Ada)" Margin="0,0,0,6" Click="BtnAppendAutoLayout_Click"
+                                                ToolTip="Tambahkan foto ukuran baru (mis. 3×4) melanjutkan urutan setelah foto yang sudah ada di canvas (mis. 4×6)" />
+                                        <Button Style="{StaticResource StudioButton}" Content="Rapikan Ulang Foto di Canvas" Click="BtnRepackCanvas_Click"
+                                                ToolTip="Susun ulang semua foto yang sudah ada di canvas (mendukung ukuran campur)" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- TAB 2: CANVAS & MARGIN -->
+                    <TabItem Header="Canvas &amp; Margin" FontSize="11.5">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8">
+                            <StackPanel>
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="UKURAN KERTAS / CANVAS" Style="{StaticResource SectionTitle}" Margin="0,0,0,5" />
+                                        <ComboBox x:Name="CmbCanvasPreset" Style="{StaticResource StudioComboBox}" Margin="0,0,0,8"
+                                                  SelectionChanged="CmbCanvasPreset_SelectionChanged" />
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Lebar Canvas (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtCanvasW" Style="{StaticResource StudioTextBox}" Text="21" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Tinggi Canvas (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtCanvasH" Style="{StaticResource StudioTextBox}" Text="29.7" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Button Style="{StaticResource StudioButton}" Content="Terapkan Ukuran Canvas Custom" Margin="0,0,0,8" Click="BtnApplyCanvasSize_Click" />
+
+                                        <TextBlock Text="ORIENTASI" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <RadioButton x:Name="RbPortrait" Content="Portrait (Tegak)" IsChecked="True" Margin="0,0,14,0" Checked="Orientation_Changed" />
+                                            <RadioButton x:Name="RbLandscape" Content="Landscape (Datar)" Checked="Orientation_Changed" />
+                                        </StackPanel>
+
+                                        <TextBlock Text="Simpan sebagai Preset Canvas Custom" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,2" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtCanvasPresetName" Grid.Column="0" Style="{StaticResource StudioTextBox}" />
+                                            <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="+ Simpan" Padding="8,4" FontSize="11" Click="BtnSaveCustomCanvas_Click" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Per-Canvas Margins (Point #5) -->
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock Text="MARGIN CANVAS INI (CM)" Style="{StaticResource SectionTitle}" Margin="0" />
+                                            <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="10.5" Content="0 cm"
+                                                    HorizontalAlignment="Right" Click="BtnMarginZero_Click" Margin="0,0,3,0" />
+                                        </DockPanel>
+
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Atas (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtMarginTop" Style="{StaticResource StudioTextBox}" Text="0.5" TextChanged="Margin_Changed" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Bawah (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtMarginBottom" Style="{StaticResource StudioTextBox}" Text="0.5" TextChanged="Margin_Changed" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Kiri (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtMarginLeft" Style="{StaticResource StudioTextBox}" Text="0.5" TextChanged="Margin_Changed" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Kanan (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBox x:Name="TxtMarginRight" Style="{StaticResource StudioTextBox}" Text="0.5" TextChanged="Margin_Changed" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Button Style="{StaticResource StudioButton}" Content="Samakan Semua Margin dari Atas" Click="BtnMarginEqualize_Click" FontSize="11" Margin="0,0,0,6" />
+                                        <TextBlock x:Name="TxtPrintableArea" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Canvas Appearance -->
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="LATAR KERTAS" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                        <WrapPanel>
+                                            <Button Width="28" Height="24" Background="#FFFFFF" BorderBrush="#CBD5E1" Margin="0,0,6,4" Tag="#FFFFFF" Click="CanvasBg_Click" />
+                                            <Button Width="28" Height="24" Background="#FAF6F0" BorderBrush="#CBD5E1" Margin="0,0,6,4" Tag="#FAF6F0" Click="CanvasBg_Click" />
+                                            <Button Width="28" Height="24" Background="#F1F5F9" BorderBrush="#CBD5E1" Margin="0,0,6,4" Tag="#F1F5F9" Click="CanvasBg_Click" />
+                                            <Button Width="28" Height="24" Background="#111827" BorderBrush="#334155" Margin="0,0,6,4" Tag="#111827" Click="CanvasBg_Click" />
+                                            <Button Style="{StaticResource StudioButton}" Padding="8,3" FontSize="11" Content="Pilih Warna..." Click="CanvasBgPick_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- TAB 3: FOTO TERPILIH, OUTLINE & TEMPLATE -->
+                    <TabItem Header="Foto &amp; Outline" FontSize="11.5">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8">
+                            <StackPanel x:Name="PnlItemInspector">
+                                <TextBlock x:Name="TxtNoSelection" Text="Klik salah satu foto di canvas untuk mengatur ukuran, ganti latar, outline, atau template Polaroid."
+                                           Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,20" TextAlignment="Center" />
+
+                                <StackPanel x:Name="PnlSelectionProps" Visibility="Collapsed">
+                                    <!-- Quick Actions -->
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="POSISI &amp; UKURAN FOTO" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Lebar (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBox x:Name="TxtItemW" Style="{StaticResource StudioTextBox}" TextChanged="ItemGeom_Changed" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="Tinggi (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBox x:Name="TxtItemH" Style="{StaticResource StudioTextBox}" TextChanged="ItemGeom_Changed" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Posisi X (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBox x:Name="TxtItemX" Style="{StaticResource StudioTextBox}" TextChanged="ItemGeom_Changed" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="Posisi Y (cm)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBox x:Name="TxtItemY" Style="{StaticResource StudioTextBox}" TextChanged="ItemGeom_Changed" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <WrapPanel Margin="0,0,0,6">
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,3" FontSize="10.5" Content="2×3" Tag="2,3,2x3" Click="QuickItemSize_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,3" FontSize="10.5" Content="3×4" Tag="3,4,3x4" Click="QuickItemSize_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,3" FontSize="10.5" Content="4×6" Tag="4,6,4x6" Click="QuickItemSize_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,3" FontSize="10.5" Content="4R" Tag="10.2,15.2,4R" Click="QuickItemSize_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,3" FontSize="10.5" Content="5R" Tag="12.7,17.8,5R" Click="QuickItemSize_Click" Margin="0,0,4,4" />
+                                            </WrapPanel>
+
+                                            <Button Style="{StaticResource PrimaryButton}" Content="🎨  Ganti Latar Foto Ini..." Margin="0,0,0,6" Click="BtnChangeBgSelected_Click" />
+
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource StudioButton}" Padding="7,4" FontSize="11" Content="↻ Putar 90°" Click="BtnRotateItem_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="7,4" FontSize="11" Content="⇄ Flip" Click="BtnFlipItem_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="7,4" FontSize="11" Content="⧉ Duplikat" Click="BtnDuplicateItem_Click" Margin="0,0,4,4" />
+                                                <Button Style="{StaticResource DangerButton}" Padding="7,4" FontSize="11" Content="Hapus" Click="BtnDeleteItem_Click" Margin="0,0,0,4" />
+                                            </WrapPanel>
+                                            <Grid Margin="0,2,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Style="{StaticResource StudioButton}" Padding="7,4" FontSize="11"
+                                                        Content="◐ Greyscale" Click="BtnItemGreyscale_Click"
+                                                        ToolTip="Ubah foto ini menjadi hitam putih (Greyscale)" />
+                                                <Button Grid.Column="2" Style="{StaticResource StudioButton}" Padding="7,4" FontSize="11"
+                                                        Content="🌈 Warna" Click="BtnItemColor_Click"
+                                                        ToolTip="Kembalikan foto ini ke warna asli" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Outline (Point #8) -->
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="OUTLINE FOTO (GARIS TEPI)" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                <RadioButton x:Name="RbOutlineOff" Content="Tanpa Outline" Margin="0,0,12,0" Checked="Outline_Changed" />
+                                                <RadioButton x:Name="RbOutlineOn" Content="Dengan Outline" Checked="Outline_Changed" />
+                                            </StackPanel>
+
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="72" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="CmbOutlineStyle" Grid.Column="0" Style="{StaticResource StudioComboBox}" SelectionChanged="Outline_Changed">
+                                                    <ComboBoxItem Content="Solid (Garis Utuh)" />
+                                                    <ComboBoxItem Content="Dashed (Putus-putus)" />
+                                                    <ComboBoxItem Content="Dotted (Titik-titik)" />
+                                                </ComboBox>
+                                                <TextBox x:Name="TxtOutlineThickness" Grid.Column="2" Style="{StaticResource StudioTextBox}" Text="0.3"
+                                                         ToolTip="Ketebalan outline (mm)" TextChanged="Outline_Changed" />
+                                            </Grid>
+
+                                            <DockPanel Margin="0,0,0,8">
+                                                <TextBlock Text="Warna Outline:" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <Button Width="22" Height="22" Background="#222222" Margin="0,0,4,0" Tag="#222222" Click="OutlineColor_Click" />
+                                                <Button Width="22" Height="22" Background="#94A3B8" Margin="0,0,4,0" Tag="#94A3B8" Click="OutlineColor_Click" />
+                                                <Button Width="22" Height="22" Background="#DC2626" Margin="0,0,4,0" Tag="#DC2626" Click="OutlineColor_Click" />
+                                                <Button Width="22" Height="22" Background="#2563EB" Margin="0,0,4,0" Tag="#2563EB" Click="OutlineColor_Click" />
+                                                <Button Style="{StaticResource StudioButton}" Padding="6,2" FontSize="10.5" Content="Lain..." Click="OutlineColorPick_Click" />
+                                            </DockPanel>
+
+                                            <Button Style="{StaticResource StudioButton}" Content="Terapkan Outline ke Semua Foto di Halaman" FontSize="11"
+                                                    Click="BtnApplyOutlineAll_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Clipping Mask / PowerClip Container & Frame -->
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="CONTAINER / FRAME (CLIPPING MASK)" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                            <TextBlock Text="Bentuk Frame" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,2" />
+                                            <ComboBox x:Name="CmbFrameShape" Style="{StaticResource StudioComboBox}" Margin="0,0,0,6"
+                                                      SelectionChanged="CmbFrameShape_SelectionChanged">
+                                                <ComboBoxItem Content="Persegi (Rectangle)" />
+                                                <ComboBoxItem Content="Membulat (Rounded)" />
+                                                <ComboBoxItem Content="Lingkaran / Oval (Ellipse)" />
+                                                <ComboBoxItem Content="Hati (Heart)" />
+                                                <ComboBoxItem Content="Bintang (Star)" />
+                                                <ComboBoxItem Content="Segi Enam (Hexagon)" />
+                                                <ComboBoxItem Content="Belah Ketupat (Diamond)" />
+                                                <ComboBoxItem Content="Lengkung (Arch)" />
+                                            </ComboBox>
+
+                                            <DockPanel>
+                                                <TextBlock Text="Radius Sudut (Membulat)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBlock x:Name="TxtFrameRadius" Text="12%" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                            </DockPanel>
+                                            <Slider x:Name="SldFrameRadius" Minimum="0" Maximum="50" Value="12" TickFrequency="1"
+                                                    ValueChanged="SldFrameRadius_ValueChanged" Margin="0,2,0,8" />
+
+                                            <Button x:Name="BtnEditFrameContent" Style="{StaticResource PrimaryButton}" Content="✂  Edit Isi Frame (PowerClip)"
+                                                    Margin="0,0,0,6" Click="BtnEditFrameContent_Click"
+                                                    ToolTip="Masuk mode edit isi Frame seperti PowerClip CorelDRAW (bisa juga Ctrl+Klik foto)" />
+
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Style="{StaticResource StudioButton}" Content="↗ Keluarkan Foto" FontSize="10.5"
+                                                        Padding="6,4" Click="BtnExtractFrame_Click" ToolTip="Extract foto keluar dari Frame sebagai objek terpisah" />
+                                                <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="Pasang dari Galeri" FontSize="10.5"
+                                                        Padding="6,4" Click="BtnFillFrameFromGallery_Click" ToolTip="Masukkan foto yang dipilih di Galeri Foto ke dalam Frame ini" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Style="{StaticResource StudioButton}" Content="Warna Frame Kosong" FontSize="10.5"
+                                                        Padding="6,4" Click="BtnFrameFillColor_Click" />
+                                                <Button Grid.Column="2" Style="{StaticResource DangerButton}" Content="Kosongkan Frame" FontSize="10.5"
+                                                        Padding="6,4" Click="BtnClearFrame_Click" />
+                                            </Grid>
+
+                                            <DockPanel>
+                                                <TextBlock Text="Putar Isi Foto di Dalam Frame" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBlock x:Name="TxtContentRotate" Text="0°" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                            </DockPanel>
+                                            <Slider x:Name="SldContentRotate" Minimum="-180" Maximum="180" Value="0" TickFrequency="1"
+                                                    ValueChanged="SldContentRotate_ValueChanged" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Template Extension (Point #6: Polaroid) -->
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="TEMPLATE EKSTENSI (POLAROID, DLL)" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                            <ComboBox x:Name="CmbItemTemplate" Style="{StaticResource StudioComboBox}" Margin="0,0,0,6"
+                                                      SelectionChanged="CmbItemTemplate_SelectionChanged" />
+                                            <TextBlock Text="Teks Caption (Polaroid)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,2" />
+                                            <TextBox x:Name="TxtItemCaption" Style="{StaticResource StudioTextBox}" Margin="0,0,0,6" TextChanged="ItemCaption_Changed" />
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Style="{StaticResource StudioButton}" Content="Warna Bingkai..." FontSize="11" Click="BtnTemplateFrameColor_Click" />
+                                                <Button Grid.Column="2" Style="{StaticResource StudioButton}" Content="Kelola Ekstensi" FontSize="11" Click="BtnManageTemplates_Click" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Image Crop & Framing -->
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="FRAMING FOTO DI DALAM KOTAK" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                <RadioButton x:Name="RbCropCover" Content="Penuhi (Cover)" IsChecked="True" Margin="0,0,12,0" Checked="Crop_Changed" />
+                                                <RadioButton x:Name="RbCropContain" Content="Utuh (Contain)" Checked="Crop_Changed" />
+                                            </StackPanel>
+                                            <TextBlock Text="Zoom Foto" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                            <Slider x:Name="SldCropZoom" Minimum="1" Maximum="2.5" Value="1" ValueChanged="CropSlider_Changed" Margin="0,0,0,4" />
+                                            <TextBlock Text="Geser Horizontal (Kiri / Kanan)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                            <Slider x:Name="SldCropX" Minimum="-1" Maximum="1" Value="0" ValueChanged="CropSlider_Changed" Margin="0,0,0,4" />
+                                            <TextBlock Text="Geser Vertikal (Atas / Bawah)" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                            <Slider x:Name="SldCropY" Minimum="-1" Maximum="1" Value="0" ValueChanged="CropSlider_Changed" Margin="0,0,0,4" />
+                                            <Button Style="{StaticResource StudioButton}" Content="Reset Framing" FontSize="11" Click="BtnResetCrop_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <!-- STATUS BAR -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="12,5">
+            <DockPanel>
+                <TextBlock x:Name="TxtStatusBar" Text="Siap. Tambahkan foto untuk memulai." FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                <TextBlock HorizontalAlignment="Right" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"
+                           Text="Tips: Ctrl+Z undo · Ctrl+Y redo · Ctrl+Klik edit isi Frame · Shift+Resize kunci rasio · Ctrl+P cetak" />
+            </DockPanel>
+        </Border>
+    </Grid>
+    </Border>
+</Window>
